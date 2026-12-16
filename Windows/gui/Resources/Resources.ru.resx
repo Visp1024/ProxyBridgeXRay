@@ -281,15 +281,6 @@
   <data name="ButtonSaveRule" xml:space="preserve">
     <value>Сохранить правило</value>
   </data>
-  <data name="MenuXRaySettings" xml:space="preserve">
-    <value>Настройки XRay Reality...</value>
-  </data>
-  <data name="MenuStartXRay" xml:space="preserve">
-    <value>Запустить XRay</value>
-  </data>
-  <data name="MenuStopXRay" xml:space="preserve">
-    <value>Остановить XRay</value>
-  </data>
   <data name="WindowXRaySettings" xml:space="preserve">
     <value>Настройки XRay Reality</value>
   </data>
@@ -415,5 +406,35 @@
   </data>
   <data name="ButtonRetry" xml:space="preserve">
     <value>Повторить</value>
+  </data>
+  <data name="MenuXRayTunnels" xml:space="preserve">
+    <value>Подключения XRay…</value>
+  </data>
+  <data name="MenuStartAutoStartTunnels" xml:space="preserve">
+    <value>Запустить все с автостартом</value>
+  </data>
+  <data name="MenuStopAllTunnels" xml:space="preserve">
+    <value>Остановить все</value>
+  </data>
+  <data name="XRayStatusStopped" xml:space="preserve">
+    <value>XRay: остановлен</value>
+  </data>
+  <data name="XRayStatusOne" xml:space="preserve">
+    <value>XRay: {0}  ·  SOCKS5 :{1}  ·  HTTP :{2}</value>
+  </data>
+  <data name="XRayStatusMany" xml:space="preserve">
+    <value>XRay: {0} из {1}  ·  {2}</value>
+  </data>
+  <data name="XRayTipRunning" xml:space="preserve">
+    <value>{0} · :{1} / :{2}</value>
+  </data>
+  <data name="XRayTipStopped" xml:space="preserve">
+    <value>{0} · остановлен</value>
+  </data>
+  <data name="XRayTipCrashed" xml:space="preserve">
+    <value>{0} · упал (код {1})</value>
+  </data>
+  <data name="XRayTipNone" xml:space="preserve">
+    <value>Нет подключений XRay</value>
   </data>
 </root>

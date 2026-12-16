@@ -229,10 +229,10 @@
                     </MenuItem>
                 </MenuItem>
                 <MenuItem Header="XRay">
-                    <MenuItem Header="{Binding Loc.MenuXRaySettings}" Command="{Binding ShowXRaySettingsCommand}"/>
+                    <MenuItem Header="{Binding Loc.MenuXRayTunnels}" Command="{Binding ShowXRayTunnelsCommand}"/>
                     <Separator/>
-                    <MenuItem Header="{Binding Loc.MenuStartXRay}" Command="{Binding StartXRayCommand}" IsVisible="{Binding IsXRayStopped}"/>
-                    <MenuItem Header="{Binding Loc.MenuStopXRay}" Command="{Binding StopXRayCommand}" IsVisible="{Binding IsXRayRunning}"/>
+                    <MenuItem Header="{Binding Loc.MenuStartAutoStartTunnels}" Command="{Binding StartAutoStartTunnelsCommand}"/>
+                    <MenuItem Header="{Binding Loc.MenuStopAllTunnels}" Command="{Binding StopAllTunnelsCommand}" IsEnabled="{Binding IsAnyXRayRunning}"/>
                 </MenuItem>
                 <MenuItem Header="{Binding Loc.MenuSettings}">
                     <MenuItem Header="{Binding Loc.MenuCloseToTray}"
@@ -314,10 +314,11 @@
             <!-- Status bar (XRay tunnel state) -->
             <Border DockPanel.Dock="Bottom" Background="#FF1A1A1A" BorderBrush="#FF3F3F46"
                     BorderThickness="0,1,0,0" Padding="12,4">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="6"
+                            Background="Transparent" ToolTip.Tip="{Binding XRayStatusTooltip}">
                     <Panel Width="8" Height="8" VerticalAlignment="Center">
-                        <Ellipse Width="8" Height="8" Fill="#FF4CAF50" IsVisible="{Binding IsXRayRunning}"/>
-                        <Ellipse Width="8" Height="8" Fill="#FF6E6E6E" IsVisible="{Binding IsXRayStopped}"/>
+                        <Ellipse Width="8" Height="8" Fill="#FF4CAF50" IsVisible="{Binding IsAnyXRayRunning}"/>
+                        <Ellipse Width="8" Height="8" Fill="#FF6E6E6E" IsVisible="{Binding IsNoXRayRunning}"/>
                     </Panel>
                     <TextBlock Text="{Binding XRayStatusText}" Foreground="#FFB0B0B0" FontSize="12"
                                VerticalAlignment="Center"/>

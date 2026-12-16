@@ -453,9 +453,16 @@ namespace ProxyBridge.GUI.Resources {
         internal static string ButtonSaveRule => ResourceManager.GetString("ButtonSaveRule", resourceCulture);
 
         // XRay (VLESS + REALITY)
-        internal static string MenuXRaySettings => ResourceManager.GetString("MenuXRaySettings", resourceCulture);
-        internal static string MenuStartXRay => ResourceManager.GetString("MenuStartXRay", resourceCulture);
-        internal static string MenuStopXRay => ResourceManager.GetString("MenuStopXRay", resourceCulture);
+        internal static string MenuXRayTunnels => ResourceManager.GetString("MenuXRayTunnels", resourceCulture);
+        internal static string MenuStartAutoStartTunnels => ResourceManager.GetString("MenuStartAutoStartTunnels", resourceCulture);
+        internal static string MenuStopAllTunnels => ResourceManager.GetString("MenuStopAllTunnels", resourceCulture);
+        internal static string XRayStatusStopped => ResourceManager.GetString("XRayStatusStopped", resourceCulture);
+        internal static string XRayStatusOne => ResourceManager.GetString("XRayStatusOne", resourceCulture);
+        internal static string XRayStatusMany => ResourceManager.GetString("XRayStatusMany", resourceCulture);
+        internal static string XRayTipRunning => ResourceManager.GetString("XRayTipRunning", resourceCulture);
+        internal static string XRayTipStopped => ResourceManager.GetString("XRayTipStopped", resourceCulture);
+        internal static string XRayTipCrashed => ResourceManager.GetString("XRayTipCrashed", resourceCulture);
+        internal static string XRayTipNone => ResourceManager.GetString("XRayTipNone", resourceCulture);
         internal static string WindowXRaySettings => ResourceManager.GetString("WindowXRaySettings", resourceCulture);
         internal static string XRaySubtitle => ResourceManager.GetString("XRaySubtitle", resourceCulture);
         internal static string ButtonSaveSettings => ResourceManager.GetString("ButtonSaveSettings", resourceCulture);

@@ -15,7 +15,7 @@ using ProxyBridge.GUI.Common;
 
 namespace ProxyBridge.GUI.ViewModels;
 
-public class MainWindowViewModel : ViewModelBase
+public partial class MainWindowViewModel : ViewModelBase
 {
     private const int MAX_CONNECTION_LOG_LINES = 100;
     private const int MAX_ACTIVITY_LOG_LINES = 100;
@@ -39,14 +39,6 @@ public class MainWindowViewModel : ViewModelBase
     private bool _isServiceInitialized = false;
     private readonly SettingsService _settingsService = new();
     private string _activeProfileName = ProfileManager.DefaultProfileName;
-
-    // XRay VLESS+Reality tunnel (global, profile-independent config in AppSettings)
-    private readonly XRayService _xRayService = new();
-    private XRayConfig _xRayConfig = new();
-    private bool _isXRayRunning;
-    private string _xRayStatusText = "XRay: Stopped";
-    private uint _xRayManagedConfigId;
-    private const string XRayConfigHost = "127.0.0.1";
 
     public ObservableCollection<ProxyConfig> ProxyConfigs { get; } = new();
     public ObservableCollection<ProxyRule> ProxyRules { get; } = new();
@@ -193,8 +185,11 @@ public class MainWindowViewModel : ViewModelBase
             QueueActivityLog($"ERROR: {ex.Message}");
         }
 
-        if (_xRayConfig.AutoStartXRay)
-            _ = TryAutoStartXRayAsync();
+        // Every XRay tunnel gets its managed proxy config (running or not), so
+        // rules can target it; then tunnels marked auto-start are launched.
+        EnsureAllTunnelProxyConfigs();
+        UpdateXRayStatus();
+        _ = AutoStartTunnelsOnLaunchAsync();
     }
 
     public string Title
@@ -385,20 +380,6 @@ public class MainWindowViewModel : ViewModelBase
         set => SetProperty(ref _russianCheckmark, value);
     }
 
-    public bool IsXRayRunning
-    {
-        get => _isXRayRunning;
-        private set { if (SetProperty(ref _isXRayRunning, value)) OnPropertyChanged(nameof(IsXRayStopped)); }
-    }
-
-    public bool IsXRayStopped => !_isXRayRunning;
-
-    public string XRayStatusText
-    {
-        get => _xRayStatusText;
-        private set => SetProperty(ref _xRayStatusText, value);
-    }
-
     public bool StartWithWindows
     {
         get => _startWithWindows;
@@ -428,9 +409,6 @@ public class MainWindowViewModel : ViewModelBase
     public ICommand ImportProfileCommand { get; }
     public ICommand ExportProfileCommand { get; }
     public ICommand SwitchProfileCommand { get; }
-    public ICommand ShowXRaySettingsCommand { get; }
-    public ICommand StartXRayCommand { get; }
-    public ICommand StopXRayCommand { get; }
 
     public MainWindowViewModel()
     {
@@ -843,186 +821,7 @@ public class MainWindowViewModel : ViewModelBase
             }
         });
 
-        ShowXRaySettingsCommand = new RelayCommand(async () =>
-        {
-            try
-            {
-                var window = new XRaySettingsWindow();
-                var viewModel = new XRaySettingsViewModel(
-                    initial: _xRayConfig,
-                    onSave: (cfg) =>
-                    {
-                        _xRayConfig = cfg;
-                        SaveXRayConfig();
-                        window.Close();
-                    },
-                    onCancel: () => window.Close());
-                window.DataContext = viewModel;
-
-                if (_mainWindow != null)
-                    await window.ShowDialog(_mainWindow);
-            }
-            catch (Exception ex)
-            {
-                QueueActivityLog($"XRay settings failed: {ex.Message}");
-            }
-        });
-
-        StartXRayCommand = new RelayCommand(async () =>
-        {
-            try
-            {
-                if (_isXRayRunning) return;
-
-                // If the xray binary is missing, offer to download it.
-                if (XRayService.FindXRayExecutable(_xRayConfig.XRayPath) == null)
-                {
-                    var downloadWindow = new XRayDownloadWindow();
-                    var downloadVm = new XRayDownloadViewModel();
-                    downloadWindow.DataContext = downloadVm;
-
-                    if (_mainWindow != null)
-                        await downloadWindow.ShowDialog(_mainWindow);
-
-                    if (downloadVm.DownloadedPath == null)
-                        return; // cancelled or failed
-
-                    _xRayConfig.XRayPath = downloadVm.DownloadedPath;
-                    SaveXRayConfig();
-                }
-
-                if (_xRayService.Start(_xRayConfig))
-                {
-                    IsXRayRunning = true;
-                    XRayStatusText = $"XRay: Running  ·  SOCKS5 :{_xRayConfig.LocalPort}  ·  HTTP :{_xRayConfig.HttpPort}";
-                    EnsureXRayProxyConfig();
-                }
-            }
-            catch (Exception ex)
-            {
-                QueueActivityLog($"Start XRay failed: {ex.Message}");
-            }
-        });
-
-        StopXRayCommand = new RelayCommand(() =>
-        {
-            try
-            {
-                if (!_isXRayRunning) return;
-
-                _xRayService.Stop();
-                IsXRayRunning = false;
-                XRayStatusText = "XRay: Stopped";
-                // The managed proxy config stays registered so rules keep their
-                // binding; connections through it simply fail until XRay is back.
-            }
-            catch (Exception ex)
-            {
-                QueueActivityLog($"Stop XRay failed: {ex.Message}");
-            }
-        });
-
-        _xRayService.LogReceived += msg =>
-        {
-            lock (_activityLogLock)
-                _pendingActivityLogs.Add($"[{DateTime.Now:HH:mm:ss}] {msg}\n");
-        };
-
-        _xRayService.Stopped += _ =>
-        {
-            Dispatcher.UIThread.Post(() =>
-            {
-                if (_isXRayRunning)
-                {
-                    IsXRayRunning = false;
-                    XRayStatusText = "XRay: Stopped (crashed)";
-                    // Keep the managed proxy config registered (see StopXRayCommand).
-                }
-            });
-        };
-    }
-
-    private void SaveXRayConfig()
-    {
-        var settings = _settingsService.LoadSettings();
-        settings.XRay = _xRayConfig;
-        _settingsService.SaveSettings(settings);
-    }
-
-    // XRay is exposed to the routing core as a managed local SOCKS5 proxy config.
-    // Rules target it through the normal Proxy Rules UI. The config stays
-    // registered while XRay is stopped: deleting it would strand every rule
-    // that references it, and a re-add would come back under a different id.
-    private void EnsureXRayProxyConfig()
-    {
-        if (_proxyService == null) return;
-        if (!ushort.TryParse(_xRayConfig.LocalPort, out var port)) return;
-
-        var managed = _xRayManagedConfigId > 0
-            ? ProxyConfigs.FirstOrDefault(p => p.Id == _xRayManagedConfigId)
-            : null;
-        managed ??= ProxyConfigs.FirstOrDefault(p =>
-            p.Host == XRayConfigHost && p.Port == _xRayConfig.LocalPort &&
-            string.Equals(p.Type, "SOCKS5", StringComparison.OrdinalIgnoreCase));
-
-        if (managed != null)
-        {
-            _xRayManagedConfigId = managed.Id;
-            if (managed.Port != _xRayConfig.LocalPort)
-            {
-                try { _proxyService.EditProxyConfig(managed.Id, managed.Type, managed.Host, port, managed.Username, managed.Password); }
-                catch (Exception ex) { QueueActivityLog($"XRay: could not update proxy config port ({ex.Message})"); }
-                managed.Port = _xRayConfig.LocalPort;
-                SaveCurrentProfileAsync();
-            }
-            return;
-        }
-
-        try
-        {
-            uint nativeId = _proxyService.AddProxyConfig("SOCKS5", XRayConfigHost, port, "", "");
-            if (nativeId == 0) return;
-            _xRayManagedConfigId = nativeId;
-            ProxyConfigs.Add(new ProxyConfig { Id = nativeId, Type = "SOCKS5", Host = XRayConfigHost, Port = _xRayConfig.LocalPort });
-            SaveCurrentProfileAsync();
-        }
-        catch (Exception ex)
-        {
-            QueueActivityLog($"XRay: could not register proxy config with routing core ({ex.Message})");
-        }
-    }
-
-    private async Task TryAutoStartXRayAsync()
-    {
-        await Task.Delay(800);
-
-        if (string.IsNullOrWhiteSpace(_xRayConfig.ServerAddress) ||
-            string.IsNullOrWhiteSpace(_xRayConfig.Uuid) ||
-            string.IsNullOrWhiteSpace(_xRayConfig.PublicKey))
-            return;
-
-        if (XRayService.FindXRayExecutable(_xRayConfig.XRayPath) == null)
-        {
-            QueueActivityLog("XRay auto-start skipped: binary not found");
-            return;
-        }
-
-        await Dispatcher.UIThread.InvokeAsync(() =>
-        {
-            try
-            {
-                if (_xRayService.Start(_xRayConfig))
-                {
-                    IsXRayRunning = true;
-                    XRayStatusText = $"XRay: Running  ·  SOCKS5 :{_xRayConfig.LocalPort}  ·  HTTP :{_xRayConfig.HttpPort}";
-                    EnsureXRayProxyConfig();
-                }
-            }
-            catch (Exception ex)
-            {
-                QueueActivityLog($"XRay auto-start failed: {ex.Message}");
-            }
-        });
+        InitXRayTunnels();
     }
 
     public void ChangeLanguage(string languageCode)
@@ -1034,6 +833,7 @@ public class MainWindowViewModel : ViewModelBase
         ChineseCheckmark = languageCode == "zh" ? "✓" : "";
         RussianCheckmark = languageCode == "ru" ? "✓" : "";
         _loc.CurrentCulture = new System.Globalization.CultureInfo(languageCode);
+        UpdateXRayStatus();
         SaveCurrentProfileAsync();
     }
 
@@ -1047,7 +847,7 @@ public class MainWindowViewModel : ViewModelBase
     public void Cleanup()
     {
         try { _saveCts?.Cancel(); _saveCts?.Dispose(); _saveCts = null; } catch { }
-        try { _xRayService.Dispose(); } catch { }
+        try { _tunnelManager.Dispose(); } catch { }
         try { SaveCurrentProfile(); } catch { }
         try { _proxyService?.Dispose(); _proxyService = null; } catch { }
     }
@@ -1259,7 +1059,7 @@ public class MainWindowViewModel : ViewModelBase
         {
             var settings = _settingsService.LoadSettings();
             StartWithWindows = settings.StartWithWindows && _settingsService.IsStartupEnabled();
-            _xRayConfig = settings.XRay ?? new XRayConfig();
+            LoadXRaySettings(settings);
 
             var profileName = settings.ActiveProfileName;
             if (!ProfileManager.ProfileExists(profileName))
@@ -1454,11 +1254,10 @@ public class MainWindowViewModel : ViewModelBase
             ProxyRules.Add(rule);
         }
 
-        // Native proxy configs were rebuilt for the new profile, so the managed
-        // XRay config (and its id) must be re-registered while XRay is running.
-        _xRayManagedConfigId = 0;
-        if (_isXRayRunning)
-            EnsureXRayProxyConfig();
+        // Native proxy configs were rebuilt for the new profile, so every XRay
+        // tunnel's managed config (and its id) must be re-registered.
+        EnsureAllTunnelProxyConfigs();
+        UpdateXRayStatus();
 
         UpdateSettingsProfile(name);
         RefreshProfileList();
@@ -1700,5 +1499,10 @@ public class ProxyConfig : ViewModelBase
         set => SetProperty(ref _password, value);
     }
 
-    public string DisplayName => $"{_type} {_host}:{_port}";
+    // Set by MainWindowViewModel: names XRay tunnel records "XRay · Name (:port)".
+    public static Func<ProxyConfig, string?>? NameResolver { get; set; }
+
+    public string DisplayName => NameResolver?.Invoke(this) ?? $"{_type} {_host}:{_port}";
+
+    public void RaiseDisplayNameChanged() => OnPropertyChanged(nameof(DisplayName));
 }

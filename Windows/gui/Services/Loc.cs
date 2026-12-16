@@ -140,10 +140,17 @@ public class Loc : INotifyPropertyChanged
     public string SaveRuleButton => Resources.Resources.ButtonSaveRule;
 
     // XRay Menu
-    public string MenuXRaySettings  => Resources.Resources.MenuXRaySettings;
-    public string MenuStartXRay     => Resources.Resources.MenuStartXRay;
-    public string MenuStopXRay      => Resources.Resources.MenuStopXRay;
 
+    public string MenuXRayTunnels => Resources.Resources.MenuXRayTunnels;
+    public string MenuStartAutoStartTunnels => Resources.Resources.MenuStartAutoStartTunnels;
+    public string MenuStopAllTunnels => Resources.Resources.MenuStopAllTunnels;
+    public string XRayStatusStopped => Resources.Resources.XRayStatusStopped;
+    public string XRayStatusOne => Resources.Resources.XRayStatusOne;
+    public string XRayStatusMany => Resources.Resources.XRayStatusMany;
+    public string XRayTipRunning => Resources.Resources.XRayTipRunning;
+    public string XRayTipStopped => Resources.Resources.XRayTipStopped;
+    public string XRayTipCrashed => Resources.Resources.XRayTipCrashed;
+    public string XRayTipNone => Resources.Resources.XRayTipNone;
     // XRay Settings Window
     public string WindowXRaySettings    => Resources.Resources.WindowXRaySettings;
     public string XRaySubtitle          => Resources.Resources.XRaySubtitle;
