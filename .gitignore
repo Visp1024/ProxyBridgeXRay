@@ -106,3 +106,6 @@ Linux/src/ProxyBridge.o
 # JetBrains IDE
 .idea/
 **/.idea/
+
+# Brainstorming mockups
+.superpowers/
