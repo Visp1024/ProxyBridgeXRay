@@ -8,5 +8,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\gui\Services\ProfileManager.cs" />
+    <Compile Include="..\..\gui\Services\XRayConfig.cs" />
+    <Compile Include="..\..\gui\Services\XRayTunnelConfig.cs" />
+    <Compile Include="..\..\gui\Services\XRayTunnelLogic.cs" />
+    <Compile Include="..\..\gui\Services\SettingsService.cs" />
   </ItemGroup>
 </Project>

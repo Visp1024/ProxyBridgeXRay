@@ -100,5 +100,62 @@ var configs = new (uint Id, string Type)[] { (10, "HTTP"), (11, "SOCKS5") };
     Check(resolved == 11, "legacy PROXY rule with id 0 re-linked via full-cone repair");
 }
 
+Console.WriteLine("XRayTunnelLogic.Migrate");
+{   // Migrate_LegacySingleXRay_BecomesOneTunnel
+    var s = new AppSettings { XRay = new XRayConfig { ServerAddress = "de.example.com", Sni = "www.microsoft.com",
+        LocalPort = "10808", HttpPort = "10809", AutoStartXRay = true, XRayPath = @"C:\x\xray.exe", XudpProxyUDP443 = "skip" } };
+    Check(XRayTunnelLogic.Migrate(s), "migrate reports change");
+    Check(s.XRayTunnels.Count == 1, "one tunnel created");
+    var t = s.XRayTunnels[0];
+    Check(t.Name == "www.microsoft.com", "name from SNI");
+    Check(t.ServerAddress == "de.example.com", "server kept");
+    Check(t.LocalPort == "10808" && t.HttpPort == "10809", "ports kept");
+    Check(t.AutoStartXRay && t.XudpProxyUDP443 == "skip", "autostart and xudp kept");
+    Check(s.XRayPath == @"C:\x\xray.exe", "xray path moved to app level");
+    Check(!string.IsNullOrEmpty(t.Id), "tunnel has id");
+}
+{   // Migrate_LegacyWithoutSni_NameFromAddress
+    var s = new AppSettings { XRay = new XRayConfig { ServerAddress = "1.2.3.4" } };
+    XRayTunnelLogic.Migrate(s);
+    Check(s.XRayTunnels.Count == 1 && s.XRayTunnels[0].Name == "1.2.3.4", "name falls back to address");
+}
+{   // Migrate_EmptyLegacy_NoTunnel
+    var s = new AppSettings { XRay = new XRayConfig() };
+    Check(!XRayTunnelLogic.Migrate(s) && s.XRayTunnels.Count == 0, "empty legacy config creates nothing");
+}
+{   // Migrate_NullLegacy_NoTunnel
+    var s = new AppSettings { XRay = null };
+    Check(!XRayTunnelLogic.Migrate(s) && s.XRayTunnels.Count == 0, "missing legacy config creates nothing");
+}
+{   // Migrate_AlreadyMigrated_Untouched
+    var s = new AppSettings { XRay = new XRayConfig { ServerAddress = "x" } };
+    s.XRayTunnels.Add(new XRayTunnelConfig { Name = "DE", ServerAddress = "de" });
+    Check(!XRayTunnelLogic.Migrate(s) && s.XRayTunnels.Count == 1 && s.XRayTunnels[0].Name == "DE", "existing list wins");
+}
+{   // MirrorLegacy_WritesFirstTunnel
+    var s = new AppSettings { XRayPath = @"C:\x\xray.exe" };
+    s.XRayTunnels.Add(new XRayTunnelConfig { Name = "DE", ServerAddress = "de", LocalPort = "10810" });
+    s.XRayTunnels.Add(new XRayTunnelConfig { Name = "US", ServerAddress = "us" });
+    XRayTunnelLogic.MirrorLegacy(s);
+    Check(s.XRay!.ServerAddress == "de" && s.XRay.LocalPort == "10810" && s.XRay.XRayPath == @"C:\x\xray.exe", "legacy mirror = first tunnel");
+    Check(s.XRay.GetType() == typeof(XRayConfig), "mirror is a plain XRayConfig");
+}
+{   // MirrorLegacy_EmptyList_Null
+    var s = new AppSettings { XRay = new XRayConfig { ServerAddress = "old" } };
+    XRayTunnelLogic.MirrorLegacy(s);
+    Check(s.XRay == null, "no tunnels -> legacy mirror cleared");
+}
+{   // Json_RoundTrip_KeepsTunnels
+    var s = new AppSettings { XRayPath = "p" }; s.XRayTunnels.Add(new XRayTunnelConfig { Id = "abc", Name = "DE", LocalPort = "10810" });
+    var json = System.Text.Json.JsonSerializer.Serialize(s, AppSettingsContext.Default.AppSettings);
+    var back = System.Text.Json.JsonSerializer.Deserialize(json, AppSettingsContext.Default.AppSettings)!;
+    Check(back.XRayTunnels[0].Id == "abc" && back.XRayTunnels[0].Name == "DE" && back.XRayTunnels[0].LocalPort == "10810" && back.XRayPath == "p", "tunnels survive json round trip");
+}
+{   // Clone_IsDeepAndKeepsId
+    var t = new XRayTunnelConfig { Id = "abc", Name = "DE", LocalPort = "1" };
+    var c = t.Clone(); c.LocalPort = "2";
+    Check(c.Id == "abc" && c.Name == "DE" && t.LocalPort == "1", "clone copies fields and is independent");
+}
+
 Console.WriteLine(failed == 0 ? "\nAll tests passed." : $"\n{failed} test(s) FAILED.");
 return failed == 0 ? 0 : 1;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -8,6 +9,8 @@ namespace ProxyBridge.GUI.Services;
 [JsonSourceGenerationOptions(WriteIndented = true)]
 [JsonSerializable(typeof(AppSettings))]
 [JsonSerializable(typeof(XRayConfig))]
+[JsonSerializable(typeof(XRayTunnelConfig))]
+[JsonSerializable(typeof(List<XRayTunnelConfig>))]
 internal partial class AppSettingsContext : JsonSerializerContext
 {
 }
@@ -131,6 +134,13 @@ public class AppSettings
     public bool StartWithWindows { get; set; } = false;
     public string ActiveProfileName { get; set; } = ProfileManager.DefaultProfileName;
 
-    // XRay VLESS+Reality tunnel — global, profile-independent.
-    public XRayConfig XRay { get; set; } = new();
+    // XRay VLESS+Reality tunnels — global, profile-independent.
+    public List<XRayTunnelConfig> XRayTunnels { get; set; } = new();
+
+    // One xray binary for all tunnels.
+    public string XRayPath { get; set; } = "";
+
+    // Pre-4.2 single tunnel. Read once for migration, then written on every
+    // save as a mirror of the first tunnel so a rollback to 4.1.x keeps working.
+    public XRayConfig? XRay { get; set; }
 }
