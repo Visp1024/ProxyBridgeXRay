@@ -480,6 +480,14 @@ namespace ProxyBridge.GUI.Resources {
         internal static string TunnelsEmpty => ResourceManager.GetString("TunnelsEmpty", resourceCulture);
         internal static string TunnelImported => ResourceManager.GetString("TunnelImported", resourceCulture);
         internal static string TunnelImportIncomplete => ResourceManager.GetString("TunnelImportIncomplete", resourceCulture);
+        internal static string WindowDeleteTunnel => ResourceManager.GetString("WindowDeleteTunnel", resourceCulture);
+        internal static string DeleteTunnelConfirm => ResourceManager.GetString("DeleteTunnelConfirm", resourceCulture);
+        internal static string DeleteTunnelRefs => ResourceManager.GetString("DeleteTunnelRefs", resourceCulture);
+        internal static string DeleteTunnelRefLine => ResourceManager.GetString("DeleteTunnelRefLine", resourceCulture);
+        internal static string DeleteTunnelQuestion => ResourceManager.GetString("DeleteTunnelQuestion", resourceCulture);
+        internal static string DeleteTunnelBlock => ResourceManager.GetString("DeleteTunnelBlock", resourceCulture);
+        internal static string DeleteTunnelDirect => ResourceManager.GetString("DeleteTunnelDirect", resourceCulture);
+        internal static string DeleteTunnelRedirect => ResourceManager.GetString("DeleteTunnelRedirect", resourceCulture);
         internal static string WindowXRaySettings => ResourceManager.GetString("WindowXRaySettings", resourceCulture);
         internal static string XRaySubtitle => ResourceManager.GetString("XRaySubtitle", resourceCulture);
         internal static string ButtonSaveSettings => ResourceManager.GetString("ButtonSaveSettings", resourceCulture);

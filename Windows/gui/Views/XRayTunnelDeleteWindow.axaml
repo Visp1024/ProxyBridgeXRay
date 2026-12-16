@@ -1,0 +1,129 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ProxyBridge.GUI.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="480" d:DesignHeight="380"
+        x:Class="ProxyBridge.GUI.Views.XRayTunnelDeleteWindow"
+        x:DataType="vm:XRayTunnelDeleteViewModel"
+        x:CompileBindings="True"
+        Title="{Binding Loc.WindowDeleteTunnel}"
+        Icon="/Assets/logo.ico"
+        Width="480" SizeToContent="Height"
+        CanResize="False"
+        Background="#FF2D2D30"
+        WindowStartupLocation="CenterOwner">
+
+    <Window.Styles>
+        <Style Selector="TextBox">
+            <Setter Property="Background" Value="#FF1E1E1E"/>
+            <Setter Property="Foreground" Value="#FFD4D4D4"/>
+            <Setter Property="BorderBrush" Value="#FF3F3F46"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="FontFamily" Value="Consolas,Courier New"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="SelectionBrush" Value="#FF264F78"/>
+            <Setter Property="SelectionForegroundBrush" Value="#FFFFFFFF"/>
+        </Style>
+        <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="#FF007ACC"/>
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="#FFD4D4D4"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="#FFFF6B6B"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="Foreground" Value="#FF9E9E9E"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Background" Value="#FF0E639C"/>
+            <Setter Property="Foreground" Value="#FFFFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FF1177BB"/>
+        </Style>
+        <Style Selector="Button:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FF005A9E"/>
+        </Style>
+        <Style Selector="Button.secondary">
+            <Setter Property="Background" Value="#FF3E3E42"/>
+        </Style>
+        <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FF505050"/>
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="Background" Value="#FF3C3C3C"/>
+            <Setter Property="Foreground" Value="#FFD4D4D4"/>
+            <Setter Property="BorderBrush" Value="#FF3F3F46"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+        <Style Selector="ComboBox:focus /template/ Border#Background">
+            <Setter Property="BorderBrush" Value="#FF007ACC"/>
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="Foreground" Value="#FFD4D4D4"/>
+        </Style>
+        <Style Selector="RadioButton">
+            <Setter Property="Foreground" Value="#FFD4D4D4"/>
+        </Style>
+        <Style Selector="Button.danger">
+            <Setter Property="Background" Value="#FFA1260D"/>
+        </Style>
+    </Window.Styles>
+
+    <StackPanel>
+        <StackPanel Margin="24,20,24,16" Spacing="12">
+            <TextBlock Text="{Binding Headline}" FontSize="15" FontWeight="SemiBold"
+                       Foreground="#FFE0E0E0" TextWrapping="Wrap"/>
+
+            <StackPanel Spacing="12" IsVisible="{Binding HasRefs}">
+                <ItemsControl ItemsSource="{Binding RefLines}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding}" Classes="hint" Margin="0,1"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="{Binding Loc.DeleteTunnelQuestion}" Classes="label"/>
+                <RadioButton GroupName="act" IsChecked="{Binding IsBlock}" Content="{Binding Loc.DeleteTunnelBlock}"/>
+                <RadioButton GroupName="act" IsChecked="{Binding IsDirect}" Content="{Binding Loc.DeleteTunnelDirect}"/>
+                <StackPanel Spacing="6" IsEnabled="{Binding CanRedirect}">
+                    <RadioButton GroupName="act" IsChecked="{Binding IsRedirect}" Content="{Binding Loc.DeleteTunnelRedirect}"/>
+                    <ComboBox Margin="28,0,0,0" MinWidth="240"
+                              ItemsSource="{Binding RedirectTargets}"
+                              SelectedItem="{Binding SelectedRedirect}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:XRayTunnelItem">
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+
+        <Border Padding="24,14" Background="#FF252526" BorderBrush="#FF3F3F46" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                <Button Content="{Binding Loc.ButtonCancel}" Classes="secondary"
+                        Command="{Binding CancelCommand}" Width="100"/>
+                <Button Content="{Binding Loc.ButtonDelete}" Classes="danger"
+                        Command="{Binding ConfirmCommand}" Width="120"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</Window>

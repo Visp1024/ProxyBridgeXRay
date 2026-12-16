@@ -391,4 +391,28 @@
   <data name="TunnelImportIncomplete" xml:space="preserve">
     <value>Link is missing required fields (address, UUID or public key)</value>
   </data>
+  <data name="WindowDeleteTunnel" xml:space="preserve">
+    <value>Delete connection</value>
+  </data>
+  <data name="DeleteTunnelConfirm" xml:space="preserve">
+    <value>Delete connection “{0}”?</value>
+  </data>
+  <data name="DeleteTunnelRefs" xml:space="preserve">
+    <value>{1} rule(s) use “{0}”</value>
+  </data>
+  <data name="DeleteTunnelRefLine" xml:space="preserve">
+    <value>Profile “{0}”: {1} rule(s)</value>
+  </data>
+  <data name="DeleteTunnelQuestion" xml:space="preserve">
+    <value>What should happen to these rules?</value>
+  </data>
+  <data name="DeleteTunnelBlock" xml:space="preserve">
+    <value>Block the traffic</value>
+  </data>
+  <data name="DeleteTunnelDirect" xml:space="preserve">
+    <value>Send directly (without VPN, your real IP)</value>
+  </data>
+  <data name="DeleteTunnelRedirect" xml:space="preserve">
+    <value>Redirect to another connection:</value>
+  </data>
 </root>

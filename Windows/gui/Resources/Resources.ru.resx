@@ -488,4 +488,28 @@
   <data name="TunnelImportIncomplete" xml:space="preserve">
     <value>В ссылке не хватает обязательных полей (адрес, UUID или публичный ключ)</value>
   </data>
+  <data name="WindowDeleteTunnel" xml:space="preserve">
+    <value>Удаление подключения</value>
+  </data>
+  <data name="DeleteTunnelConfirm" xml:space="preserve">
+    <value>Удалить подключение «{0}»?</value>
+  </data>
+  <data name="DeleteTunnelRefs" xml:space="preserve">
+    <value>На «{0}» ссылаются правила: {1}</value>
+  </data>
+  <data name="DeleteTunnelRefLine" xml:space="preserve">
+    <value>Профиль «{0}»: правил — {1}</value>
+  </data>
+  <data name="DeleteTunnelQuestion" xml:space="preserve">
+    <value>Что сделать с этими правилами?</value>
+  </data>
+  <data name="DeleteTunnelBlock" xml:space="preserve">
+    <value>Заблокировать трафик</value>
+  </data>
+  <data name="DeleteTunnelDirect" xml:space="preserve">
+    <value>Пускать напрямую (без VPN, с вашим реальным IP)</value>
+  </data>
+  <data name="DeleteTunnelRedirect" xml:space="preserve">
+    <value>Перенаправить в другое подключение:</value>
+  </data>
 </root>

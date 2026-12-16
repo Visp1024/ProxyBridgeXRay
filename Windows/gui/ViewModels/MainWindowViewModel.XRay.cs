@@ -444,7 +444,10 @@ public partial class MainWindowViewModel
         if (item == null) return;
         var redirect = action == TunnelDeleteAction.Redirect && redirectTunnelId != null ? FindTunnel(redirectTunnelId) : null;
         if (action == TunnelDeleteAction.Redirect && (redirect == null || redirect.Id == id))
-            throw new ArgumentException("redirect target tunnel not found", nameof(redirectTunnelId));
+        {
+            QueueActivityLog($"XRay: cannot delete '{item.Name}' — redirect target not found");
+            return;
+        }
 
         // Active profile: through the routing core.
         var rec = TunnelRecord(item.Config);

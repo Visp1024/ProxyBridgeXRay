@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia.Controls;
@@ -71,7 +72,7 @@ public class XRayTunnelsViewModel : ViewModelBase
     public ICommand DeleteCommand { get; }
     public ICommand ToggleRunCommand { get; }
 
-    /// <summary>Delete flow; set by the delete-dialog step (see DeleteSelectedAsync).</summary>
+    /// <summary>Delete flow (defaults to the confirmation dialog).</summary>
     public Func<XRayTunnelItem, Task>? DeleteHandler { get; set; }
 
     public XRayTunnelsViewModel(MainWindowViewModel main)
@@ -114,6 +115,26 @@ public class XRayTunnelsViewModel : ViewModelBase
         });
 
         ImportCommand = new RelayCommand(Import);
+        DeleteHandler = ConfirmAndDeleteAsync;
+    }
+
+    // Asks what to do with rules that still use the tunnel (any profile), then deletes it.
+    private async Task ConfirmAndDeleteAsync(XRayTunnelItem item)
+    {
+        if (Owner == null) return;
+        var window = new XRayTunnelDeleteWindow();
+        window.DataContext = new XRayTunnelDeleteViewModel(
+            item.Name,
+            _main.RulesReferencingTunnel(item.Id),
+            Tunnels.Where(t => t.Id != item.Id).ToList(),
+            onConfirm: (action, redirectId) =>
+            {
+                window.Close();
+                _main.DeleteTunnel(item.Id, action, redirectId);
+                SelectedTunnel = null;
+            },
+            onCancel: () => window.Close());
+        await window.ShowDialog(Owner);
     }
 
     private XRayTunnelItem? FindItem(string id)

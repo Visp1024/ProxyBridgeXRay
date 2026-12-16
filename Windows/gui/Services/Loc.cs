@@ -168,6 +168,14 @@ public class Loc : INotifyPropertyChanged
     public string TunnelsEmpty => Resources.Resources.TunnelsEmpty;
     public string TunnelImported => Resources.Resources.TunnelImported;
     public string TunnelImportIncomplete => Resources.Resources.TunnelImportIncomplete;
+    public string WindowDeleteTunnel => Resources.Resources.WindowDeleteTunnel;
+    public string DeleteTunnelConfirm => Resources.Resources.DeleteTunnelConfirm;
+    public string DeleteTunnelRefs => Resources.Resources.DeleteTunnelRefs;
+    public string DeleteTunnelRefLine => Resources.Resources.DeleteTunnelRefLine;
+    public string DeleteTunnelQuestion => Resources.Resources.DeleteTunnelQuestion;
+    public string DeleteTunnelBlock => Resources.Resources.DeleteTunnelBlock;
+    public string DeleteTunnelDirect => Resources.Resources.DeleteTunnelDirect;
+    public string DeleteTunnelRedirect => Resources.Resources.DeleteTunnelRedirect;
     // XRay Settings Window
     public string WindowXRaySettings    => Resources.Resources.WindowXRaySettings;
     public string XRaySubtitle          => Resources.Resources.XRaySubtitle;
