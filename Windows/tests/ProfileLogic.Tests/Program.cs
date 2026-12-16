@@ -188,5 +188,53 @@ Console.WriteLine("XRayTunnelLogic ports & names");
     Check(XRayTunnelLogic.NameFromVless("vless://u@h:443#%E0%A4%A","","h") == "%E0%A4%A", "NameFromVless_BrokenEscape_RawText");
 }
 
+Console.WriteLine("XRayTunnelLogic profile operations");
+{
+    ProxyProfile P() => new()
+    {
+        ProxyConfigs = new()
+        {
+            new ProxyConfigEntry { Id = 1, Type = "SOCKS5", Host = "127.0.0.1", Port = "10808" },
+            new ProxyConfigEntry { Id = 2, Type = "SOCKS5", Host = "127.0.0.1", Port = "10810" },
+        },
+        ProxyRules = new()
+        {
+            new ProxyRuleConfig { ProcessName = "a.exe", Action = "PROXY", ProxyConfigId = 1, FullConeUdp = true },
+            new ProxyRuleConfig { ProcessName = "b.exe", Action = "PROXY", ProxyConfigId = 1 },
+            new ProxyRuleConfig { ProcessName = "c.exe", Action = "PROXY", ProxyConfigId = 2 },
+            new ProxyRuleConfig { ProcessName = "d.exe", Action = "DIRECT" },
+        }
+    };
+
+    var p = P();
+    Check(XRayTunnelLogic.CountRulesForPort(p, "10808") == 2, "CountRules_OnlyProxyRulesOfRecord");
+    Check(XRayTunnelLogic.CountRulesForPort(p, "12345") == 0, "CountRules_NoRecord_Zero");
+    Check(XRayTunnelLogic.FindTunnelRecord(p, "10810")?.Id == 2, "FindTunnelRecord_ByPort");
+
+    p = P();
+    Check(XRayTunnelLogic.RetargetPort(p, "10808", "10820") && p.ProxyConfigs[0].Port == "10820" && p.ProxyRules[0].ProxyConfigId == 1, "RetargetPort_KeepsRuleLinks");
+    Check(!XRayTunnelLogic.RetargetPort(p, "11111", "10830"), "RetargetPort_NoRecord_NoChange");
+
+    p = P();
+    Check(XRayTunnelLogic.ApplyTunnelDelete(p, "10808", TunnelDeleteAction.Block, null), "Delete_Block_ReportsChange");
+    Check(p.ProxyRules.Take(2).All(r => r.Action == "BLOCK" && r.ProxyConfigId == 0 && !r.FullConeUdp), "Delete_Block");
+    Check(p.ProxyConfigs.All(c => c.Port != "10808") && p.ProxyRules[2].ProxyConfigId == 2 && p.ProxyRules[3].Action == "DIRECT", "Delete_RemovesRecord_OtherRulesIntact");
+
+    p = P();
+    XRayTunnelLogic.ApplyTunnelDelete(p, "10808", TunnelDeleteAction.Direct, null);
+    Check(p.ProxyRules.Take(2).All(r => r.Action == "DIRECT" && r.ProxyConfigId == 0), "Delete_Direct");
+
+    p = P();
+    XRayTunnelLogic.ApplyTunnelDelete(p, "10808", TunnelDeleteAction.Redirect, "10810");
+    Check(p.ProxyRules.Take(2).All(r => r.Action == "PROXY" && r.ProxyConfigId == 2) && p.ProxyRules[0].FullConeUdp, "Delete_Redirect_ExistingRecord_KeepsFullCone");
+
+    p = P();
+    XRayTunnelLogic.ApplyTunnelDelete(p, "10808", TunnelDeleteAction.Redirect, "10812");
+    var added = XRayTunnelLogic.FindTunnelRecord(p, "10812");
+    Check(added != null && added.Id == 3 && p.ProxyRules[0].ProxyConfigId == 3 && p.ProxyRules[1].ProxyConfigId == 3, "Delete_Redirect_AddsMissingRecord");
+
+    Check(!XRayTunnelLogic.ApplyTunnelDelete(new ProxyProfile(), "10808", TunnelDeleteAction.Block, null), "Delete_NoRecord_NoChange");
+}
+
 Console.WriteLine(failed == 0 ? "\nAll tests passed." : $"\n{failed} test(s) FAILED.");
 return failed == 0 ? 0 : 1;

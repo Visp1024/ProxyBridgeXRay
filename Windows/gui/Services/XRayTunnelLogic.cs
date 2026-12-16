@@ -4,6 +4,8 @@ using System.Linq;
 
 namespace ProxyBridge.GUI.Services;
 
+public enum TunnelDeleteAction { Block, Direct, Redirect }
+
 public enum XRayPortError { None, InvalidSocks, InvalidHttp, SameAsSocks, SocksTaken, HttpTaken }
 
 /// <summary>
@@ -91,6 +93,71 @@ public static class XRayTunnelLogic
             if (name.Length > 0) return name;
         }
         return !string.IsNullOrWhiteSpace(sni) ? sni.Trim() : address.Trim();
+    }
+
+    // ---- .pbprofile operations (a tunnel's record is SOCKS5 127.0.0.1:<LocalPort>) ----
+
+    public static ProxyConfigEntry? FindTunnelRecord(ProxyProfile p, string port) =>
+        p.ProxyConfigs.FirstOrDefault(c =>
+            string.Equals(c.Type, "SOCKS5", StringComparison.OrdinalIgnoreCase) &&
+            c.Host == LoopbackHost && c.Port == port);
+
+    public static bool RetargetPort(ProxyProfile p, string oldPort, string newPort)
+    {
+        var rec = FindTunnelRecord(p, oldPort);
+        if (rec == null || oldPort == newPort) return false;
+        rec.Port = newPort;
+        return true;
+    }
+
+    public static int CountRulesForPort(ProxyProfile p, string port)
+    {
+        var rec = FindTunnelRecord(p, port);
+        return rec == null ? 0 : p.ProxyRules.Count(r => r.Action == "PROXY" && r.ProxyConfigId == rec.Id);
+    }
+
+    // Re-points (or blocks / sends direct) every rule that uses the deleted
+    // tunnel's record, then removes the record.
+    public static bool ApplyTunnelDelete(ProxyProfile p, string port, TunnelDeleteAction action, string? redirectPort)
+    {
+        var rec = FindTunnelRecord(p, port);
+        if (rec == null) return false;
+
+        uint redirectId = 0;
+        if (action == TunnelDeleteAction.Redirect)
+        {
+            if (string.IsNullOrEmpty(redirectPort) || redirectPort == port)
+                throw new ArgumentException("redirect needs another tunnel's port", nameof(redirectPort));
+            var target = FindTunnelRecord(p, redirectPort);
+            if (target == null)
+            {
+                target = new ProxyConfigEntry
+                {
+                    Id = p.ProxyConfigs.Count == 0 ? 1 : p.ProxyConfigs.Max(c => c.Id) + 1,
+                    Type = "SOCKS5", Host = LoopbackHost, Port = redirectPort
+                };
+                p.ProxyConfigs.Add(target);
+            }
+            redirectId = target.Id;
+        }
+
+        foreach (var r in p.ProxyRules.Where(r => r.Action == "PROXY" && r.ProxyConfigId == rec.Id))
+        {
+            switch (action)
+            {
+                case TunnelDeleteAction.Redirect:
+                    r.ProxyConfigId = redirectId;
+                    break;
+                default:
+                    r.Action = action == TunnelDeleteAction.Block ? "BLOCK" : "DIRECT";
+                    r.ProxyConfigId = 0;
+                    r.FullConeUdp = false;
+                    break;
+            }
+        }
+
+        p.ProxyConfigs.Remove(rec);
+        return true;
     }
 
     private static bool TryPort(string s, out int port) =>
