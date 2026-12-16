@@ -157,5 +157,36 @@ Console.WriteLine("XRayTunnelLogic.Migrate");
     Check(c.Id == "abc" && c.Name == "DE" && t.LocalPort == "1", "clone copies fields and is independent");
 }
 
+Console.WriteLine("XRayTunnelLogic ports & names");
+{
+    XRayTunnelConfig T(string id, string sp, string hp) => new() { Id = id, Name = id, LocalPort = sp, HttpPort = hp };
+    var none = new HashSet<int>();
+    Check(XRayTunnelLogic.NextFreePorts(Array.Empty<XRayTunnelConfig>(), none) == ("10808", "10809"), "NextFreePorts_Empty_Default");
+    Check(XRayTunnelLogic.NextFreePorts(new[] { T("a","10808","10809") }, none) == ("10810", "10811"), "NextFreePorts_SkipsUsedPair");
+    Check(XRayTunnelLogic.NextFreePorts(new[] { T("a","10808","10809") }, new HashSet<int>{10811}) == ("10812", "10813"), "NextFreePorts_SkipsReservedProfilePort");
+    Check(XRayTunnelLogic.NextFreePorts(new[] { T("a","10810","10809") }, none) == ("10812", "10813"), "NextFreePorts_PairNeedsBothFree");
+
+    var all = new[] { T("a","10808","10809"), T("b","10810","10811") };
+    Check(XRayTunnelLogic.ValidatePorts(T("b","10810","10811"), all, none) == XRayPortError.None, "ValidatePorts_OwnPortsOk");
+    Check(XRayTunnelLogic.ValidatePorts(T("b","10808","10811"), all, none) == XRayPortError.SocksTaken, "ValidatePorts_SocksOfOtherTunnel");
+    Check(XRayTunnelLogic.ValidatePorts(T("b","10810","10808"), all, none) == XRayPortError.HttpTaken, "ValidatePorts_HttpCollidesWithOtherSocks");
+    Check(XRayTunnelLogic.ValidatePorts(T("b","10810","10810"), all, none) == XRayPortError.SameAsSocks, "ValidatePorts_SameAsSocks");
+    Check(XRayTunnelLogic.ValidatePorts(T("b","70000","10811"), all, none) == XRayPortError.InvalidSocks, "ValidatePorts_InvalidSocks");
+    Check(XRayTunnelLogic.ValidatePorts(T("b","10810","x"), all, none) == XRayPortError.InvalidHttp, "ValidatePorts_InvalidHttp");
+    Check(XRayTunnelLogic.ValidatePorts(T("c","10900","10901"), all, new HashSet<int>{10900}) == XRayPortError.SocksTaken, "ValidatePorts_ReservedByProfileRecord");
+    Check(XRayTunnelLogic.ValidatePorts(T("c","10900","10901"), all, new HashSet<int>{10901}) == XRayPortError.HttpTaken, "ValidatePorts_HttpReservedByProfileRecord");
+
+    Check(XRayTunnelLogic.TunnelDisplayName("SOCKS5","127.0.0.1","10810", all) == "XRay · b (:10810)", "DisplayName_Tunnel");
+    Check(XRayTunnelLogic.TunnelDisplayName("socks5","127.0.0.1","10810", all) == "XRay · b (:10810)", "DisplayName_TypeCaseInsensitive");
+    Check(XRayTunnelLogic.TunnelDisplayName("HTTP","127.0.0.1","10810", all) == null, "DisplayName_HttpNotTunnel");
+    Check(XRayTunnelLogic.TunnelDisplayName("SOCKS5","192.168.1.5","10810", all) == null, "DisplayName_OtherHost");
+    Check(XRayTunnelLogic.TunnelDisplayName("SOCKS5","127.0.0.1","10811", all) == null, "DisplayName_HttpPortIsNotTunnel");
+
+    Check(XRayTunnelLogic.NameFromVless("vless://u@h:443?sni=s#%F0%9F%87%A9%F0%9F%87%AA%20Germany","s","h") == "🇩🇪 Germany", "NameFromVless_EncodedFragment");
+    Check(XRayTunnelLogic.NameFromVless("vless://u@h:443?sni=s","s","h") == "s", "NameFromVless_NoFragment_Sni");
+    Check(XRayTunnelLogic.NameFromVless("vless://u@h:443#","","h") == "h", "NameFromVless_EmptyFragment_Address");
+    Check(XRayTunnelLogic.NameFromVless("vless://u@h:443#%E0%A4%A","","h") == "%E0%A4%A", "NameFromVless_BrokenEscape_RawText");
+}
+
 Console.WriteLine(failed == 0 ? "\nAll tests passed." : $"\n{failed} test(s) FAILED.");
 return failed == 0 ? 0 : 1;
