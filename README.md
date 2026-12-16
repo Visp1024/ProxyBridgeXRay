@@ -38,6 +38,7 @@ This fork extends the original [ProxyBridge](https://github.com/InterceptSuite/P
 - **Log filters** with include/exclude and auto-clear
 
 ### XRay Reality
+- **Multiple tunnels** — run several VLESS+REALITY connections at once (e.g. one per country), each with its own local ports, and route each app to its own country from the proxy rules
 - **Start/stop xray-core** from the GUI without leaving the app
 - **VLESS+REALITY** protocol with SOCKS5 + HTTP inbounds
 - **XUDP mux for Full Cone UDP** — all UDP flows share a single public source port on the server (needs xray-core ≥ 1.8); UDP-443 (QUIC/HTTP3) handling is selectable: allow (default) / skip / reject
@@ -67,6 +68,7 @@ This fork extends the original [ProxyBridge](https://github.com/InterceptSuite/P
 - **Фильтры логов** с include/exclude и автоочисткой
 
 ### XRay Reality
+- **Несколько туннелей** — несколько VLESS+REALITY подключений одновременно (например, по одному на страну), у каждого свои локальные порты; каждое приложение направляется в свою страну через правила прокси
 - **Запуск/остановка xray-core** прямо из интерфейса
 - Протокол **VLESS+REALITY** с SOCKS5 и HTTP inbound
 - **XUDP mux для Full Cone UDP** — все UDP-потоки используют один публичный порт на сервере (нужен xray-core ≥ 1.8); обработка UDP-443 (QUIC/HTTP3) выбирается: allow (по умолчанию) / skip / reject
