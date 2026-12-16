@@ -4,6 +4,8 @@ using System.Linq;
 
 namespace ProxyBridge.GUI.Services;
 
+public enum XRayStatusKind { None, Running, Crashed }
+
 public enum TunnelDeleteAction { Block, Direct, Redirect }
 
 public enum XRayPortError { None, InvalidSocks, InvalidHttp, SameAsSocks, SocksTaken, HttpTaken }
@@ -73,6 +75,33 @@ public static class XRayTunnelLogic
         if (used.Contains(socks) || reservedPorts.Contains(socks)) return XRayPortError.SocksTaken;
         if (used.Contains(http)  || reservedPorts.Contains(http))  return XRayPortError.HttpTaken;
         return XRayPortError.None;
+    }
+
+    // Loopback proxy-record ports that a tunnel must not take. Both of `own`'s
+    // current ports are excluded: its own SOCKS/HTTP records are not a conflict.
+    public static HashSet<int> ReservedPorts(
+        IEnumerable<(string Type, string Host, string Port)> records, XRayTunnelConfig? own)
+    {
+        var ports = new HashSet<int>();
+        foreach (var (_, host, port) in records)
+            if (host == LoopbackHost && TryPort(port, out int p)) ports.Add(p);
+        if (own != null)
+        {
+            if (TryPort(own.LocalPort, out int s)) ports.Remove(s);
+            if (TryPort(own.HttpPort,  out int h)) ports.Remove(h);
+        }
+        return ports;
+    }
+
+    // Status bar summary: running tunnels win; otherwise crashed ones are shown.
+    public static (XRayStatusKind Kind, List<string> Names) SummarizeStatus(
+        IEnumerable<(string Name, bool Running, bool Crashed)> tunnels)
+    {
+        var list = tunnels.ToList();
+        var running = list.Where(t => t.Running).Select(t => t.Name).ToList();
+        if (running.Count > 0) return (XRayStatusKind.Running, running);
+        var crashed = list.Where(t => t.Crashed).Select(t => t.Name).ToList();
+        return crashed.Count > 0 ? (XRayStatusKind.Crashed, crashed) : (XRayStatusKind.None, new List<string>());
     }
 
     public static string? TunnelDisplayName(string type, string host, string port, IEnumerable<XRayTunnelConfig> tunnels)

@@ -319,6 +319,7 @@
                     <Panel Width="8" Height="8" VerticalAlignment="Center">
                         <Ellipse Width="8" Height="8" Fill="#FF4CAF50" IsVisible="{Binding IsAnyXRayRunning}"/>
                         <Ellipse Width="8" Height="8" Fill="#FF6E6E6E" IsVisible="{Binding IsNoXRayRunning}"/>
+                        <Ellipse Width="8" Height="8" Fill="#FFFF6B6B" IsVisible="{Binding IsXRayCrashed}"/>
                     </Panel>
                     <TextBlock Text="{Binding XRayStatusText}" Foreground="#FFB0B0B0" FontSize="12"
                                VerticalAlignment="Center"/>

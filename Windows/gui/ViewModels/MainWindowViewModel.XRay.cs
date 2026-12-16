@@ -67,6 +67,7 @@ public partial class MainWindowViewModel
     private readonly Dictionary<string, uint> _tunnelConfigIds = new();   // tunnel id -> proxy config id (active profile)
     private string _xRayPath = "";
     private bool _isAnyXRayRunning;
+    private bool _isXRayCrashed;
     private string _xRayStatusText = "";
     private string _xRayStatusTooltip = "";
 
@@ -92,7 +93,14 @@ public partial class MainWindowViewModel
         private set { if (SetProperty(ref _isAnyXRayRunning, value)) OnPropertyChanged(nameof(IsNoXRayRunning)); }
     }
 
-    public bool IsNoXRayRunning => !_isAnyXRayRunning;
+    // Grey dot: nothing running and nothing crashed. Red dot: nothing running, something crashed.
+    public bool IsNoXRayRunning => !_isAnyXRayRunning && !_isXRayCrashed;
+
+    public bool IsXRayCrashed
+    {
+        get => _isXRayCrashed;
+        private set { if (SetProperty(ref _isXRayCrashed, value)) OnPropertyChanged(nameof(IsNoXRayRunning)); }
+    }
 
     public string XRayStatusText
     {
@@ -331,23 +339,17 @@ public partial class MainWindowViewModel
     // ---- add / edit / delete ----
 
     // Ports of 127.0.0.1 proxy records in the active profile and every saved
-    // profile, minus the current LocalPort of `exceptTunnelId` (its own record).
+    // profile, minus the current ports of `exceptTunnelId` (its own records).
     public IReadOnlySet<int> ReservedProfilePorts(string? exceptTunnelId)
     {
-        var ports = new HashSet<int>();
-        void Add(string type, string host, string port)
-        {
-            if (host == XRayTunnelLogic.LoopbackHost && int.TryParse(port, out var p)) ports.Add(p);
-        }
-
-        foreach (var pc in ProxyConfigs) Add(pc.Type, pc.Host, pc.Port);
+        var records = new List<(string, string, string)>();
+        foreach (var pc in ProxyConfigs) records.Add((pc.Type, pc.Host, pc.Port));
         foreach (var name in ProfileManager.GetProfileNames().Where(n => n != _activeProfileName))
             foreach (var pc in ProfileManager.LoadProfile(name).ProxyConfigs)
-                Add(pc.Type, pc.Host, pc.Port);
+                records.Add((pc.Type, pc.Host, pc.Port));
 
-        var own = exceptTunnelId != null ? FindTunnel(exceptTunnelId) : null;
-        if (own != null && int.TryParse(own.Config.LocalPort, out var ownPort)) ports.Remove(ownPort);
-        return ports;
+        var own = exceptTunnelId != null ? FindTunnel(exceptTunnelId)?.Config : null;
+        return XRayTunnelLogic.ReservedPorts(records, own);
     }
 
     public XRayPortError ValidateTunnelPorts(XRayTunnelConfig cfg) =>
@@ -509,13 +511,17 @@ public partial class MainWindowViewModel
     private void UpdateXRayStatus()
     {
         var running = XRayTunnels.Where(t => t.State == XRayTunnelState.Running).ToList();
-        IsAnyXRayRunning = running.Count > 0;
+        var (kind, names) = XRayTunnelLogic.SummarizeStatus(
+            XRayTunnels.Select(t => (t.Name, t.IsRunning, t.IsCrashed)));
+        IsAnyXRayRunning = kind == XRayStatusKind.Running;
+        IsXRayCrashed = kind == XRayStatusKind.Crashed;
 
-        XRayStatusText = running.Count switch
+        XRayStatusText = kind switch
         {
-            0 => _loc.XRayStatusStopped,
-            1 => string.Format(_loc.XRayStatusOne, running[0].Name, running[0].Config.LocalPort, running[0].Config.HttpPort),
-            _ => string.Format(_loc.XRayStatusMany, running.Count, XRayTunnels.Count, string.Join(", ", running.Select(t => t.Name))),
+            XRayStatusKind.Crashed => string.Format(_loc.XRayStatusCrashed, string.Join(", ", names)),
+            XRayStatusKind.None => _loc.XRayStatusStopped,
+            _ when running.Count == 1 => string.Format(_loc.XRayStatusOne, running[0].Name, running[0].Config.LocalPort, running[0].Config.HttpPort),
+            _ => string.Format(_loc.XRayStatusMany, running.Count, XRayTunnels.Count, string.Join(", ", names)),
         };
 
         XRayStatusTooltip = XRayTunnels.Count == 0

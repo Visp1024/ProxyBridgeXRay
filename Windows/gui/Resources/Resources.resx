@@ -512,4 +512,7 @@
   <data name="DeleteTunnelRedirect" xml:space="preserve">
     <value>Redirect to another connection:</value>
   </data>
+  <data name="XRayStatusCrashed" xml:space="preserve">
+    <value>XRay: crashed  ·  {0}</value>
+  </data>
 </root>

@@ -236,5 +236,24 @@ Console.WriteLine("XRayTunnelLogic profile operations");
     Check(!XRayTunnelLogic.ApplyTunnelDelete(new ProxyProfile(), "10808", TunnelDeleteAction.Block, null), "Delete_NoRecord_NoChange");
 }
 
+Console.WriteLine("XRayTunnelLogic review fixes");
+{   // ReservedPorts_ExcludesBothOwnPorts (HTTP record on the tunnel's own HTTP port must not block saving it)
+    var own = new XRayTunnelConfig { Id = "a", LocalPort = "10808", HttpPort = "10809" };
+    var recs = new[] { ("SOCKS5", "127.0.0.1", "10808"), ("HTTP", "127.0.0.1", "10809"), ("SOCKS5", "127.0.0.1", "10900"), ("SOCKS5", "10.0.0.1", "10901") };
+    var r = XRayTunnelLogic.ReservedPorts(recs, own);
+    Check(!r.Contains(10808) && !r.Contains(10809), "ReservedPorts_ExcludesBothOwnPorts");
+    Check(r.Contains(10900) && !r.Contains(10901), "ReservedPorts_OtherLoopbackOnly");
+    Check(XRayTunnelLogic.ReservedPorts(recs, null).Contains(10809), "ReservedPorts_NoOwner_AllLoopback");
+    Check(XRayTunnelLogic.ValidatePorts(own, new[] { own }, r) == XRayPortError.None, "ValidatePorts_MigratedTunnelWithHttpRecord_Ok");
+}
+{   // SummarizeStatus: running wins, else crashed is reported, else none
+    var s1 = XRayTunnelLogic.SummarizeStatus(new[] { ("DE", false, true), ("NL", true, false) });
+    Check(s1.Kind == XRayStatusKind.Running && s1.Names.SequenceEqual(new[] { "NL" }), "SummarizeStatus_RunningWins");
+    var s2 = XRayTunnelLogic.SummarizeStatus(new[] { ("DE", false, true), ("US", false, false) });
+    Check(s2.Kind == XRayStatusKind.Crashed && s2.Names.SequenceEqual(new[] { "DE" }), "SummarizeStatus_CrashedVisible");
+    var s3 = XRayTunnelLogic.SummarizeStatus(new[] { ("US", false, false) });
+    Check(s3.Kind == XRayStatusKind.None && s3.Names.Count == 0, "SummarizeStatus_AllStopped");
+}
+
 Console.WriteLine(failed == 0 ? "\nAll tests passed." : $"\n{failed} test(s) FAILED.");
 return failed == 0 ? 0 : 1;

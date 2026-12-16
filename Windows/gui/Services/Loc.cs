@@ -176,6 +176,7 @@ public class Loc : INotifyPropertyChanged
     public string DeleteTunnelBlock => Resources.Resources.DeleteTunnelBlock;
     public string DeleteTunnelDirect => Resources.Resources.DeleteTunnelDirect;
     public string DeleteTunnelRedirect => Resources.Resources.DeleteTunnelRedirect;
+    public string XRayStatusCrashed => Resources.Resources.XRayStatusCrashed;
     // XRay Settings Window
     public string WindowXRaySettings    => Resources.Resources.WindowXRaySettings;
     public string XRaySubtitle          => Resources.Resources.XRaySubtitle;
