@@ -149,6 +149,16 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Connection name -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{Binding Loc.LabelTunnelName}" Classes="label"/>
+                    <TextBox Text="{Binding Name}" Watermark="{Binding Loc.TunnelNameWatermark}"
+                             FontFamily="Segoe UI"/>
+                    <TextBlock Text="{Binding NameError}"
+                               Classes="error"
+                               IsVisible="{Binding NameError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                </StackPanel>
+
                 <!-- Section: Server -->
                 <TextBlock Text="{Binding Loc.XRaySectionServer}"
                            FontSize="11" FontWeight="Bold"
@@ -278,28 +288,6 @@
                 </Grid>
                 <TextBlock Text="{Binding Loc.XRayInboundsHint}"
                            Classes="hint" TextWrapping="Wrap"/>
-
-                <!-- Section: XRay Binary -->
-                <TextBlock Text="{Binding Loc.XRaySectionBinary}"
-                           FontSize="11" FontWeight="Bold"
-                           Foreground="#FF007ACC" LetterSpacing="2" Margin="0,8,0,0"/>
-
-                <StackPanel Spacing="6">
-                    <TextBlock Text="{Binding Loc.LabelXRayPath}" Classes="label"/>
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBox Grid.Column="0"
-                                 Text="{Binding XRayPath}"
-                                 Watermark="{Binding Loc.PlaceholderXRayPath}"
-                                 Margin="0,0,8,0"/>
-                        <Button Grid.Column="1"
-                                Content="{Binding Loc.BrowseButton}"
-                                Classes="secondary"
-                                Click="OnBrowseXRayPath"
-                                Padding="12,8"/>
-                    </Grid>
-                    <TextBlock Text="{Binding Loc.XRayPathHint}"
-                               Classes="hint" TextWrapping="Wrap"/>
-                </StackPanel>
 
                 <!-- Section: Auto-Start -->
                 <TextBlock Text="{Binding Loc.XRaySectionAutoStart}"

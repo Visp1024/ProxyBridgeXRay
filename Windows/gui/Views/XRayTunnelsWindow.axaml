@@ -1,0 +1,224 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ProxyBridge.GUI.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="760" d:DesignHeight="560"
+        x:Class="ProxyBridge.GUI.Views.XRayTunnelsWindow"
+        x:DataType="vm:XRayTunnelsViewModel"
+        x:CompileBindings="True"
+        Title="{Binding Loc.WindowXRayTunnels}"
+        Icon="/Assets/logo.ico"
+        Width="760" Height="560"
+        MinWidth="620" MinHeight="420"
+        CanResize="True"
+        Background="#FF2D2D30"
+        WindowStartupLocation="CenterOwner">
+
+    <Window.Styles>
+        <Style Selector="TextBox">
+            <Setter Property="Background" Value="#FF1E1E1E"/>
+            <Setter Property="Foreground" Value="#FFD4D4D4"/>
+            <Setter Property="BorderBrush" Value="#FF3F3F46"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="FontFamily" Value="Consolas,Courier New"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="SelectionBrush" Value="#FF264F78"/>
+            <Setter Property="SelectionForegroundBrush" Value="#FFFFFFFF"/>
+        </Style>
+        <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="#FF007ACC"/>
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="#FFD4D4D4"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="#FFFF6B6B"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="Foreground" Value="#FF9E9E9E"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Background" Value="#FF0E639C"/>
+            <Setter Property="Foreground" Value="#FFFFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FF1177BB"/>
+        </Style>
+        <Style Selector="Button:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FF005A9E"/>
+        </Style>
+        <Style Selector="Button.secondary">
+            <Setter Property="Background" Value="#FF3E3E42"/>
+        </Style>
+        <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FF505050"/>
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="Background" Value="#FF3C3C3C"/>
+            <Setter Property="Foreground" Value="#FFD4D4D4"/>
+            <Setter Property="BorderBrush" Value="#FF3F3F46"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+        <Style Selector="ComboBox:focus /template/ Border#Background">
+            <Setter Property="BorderBrush" Value="#FF007ACC"/>
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="Foreground" Value="#FFD4D4D4"/>
+        </Style>
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="#FF1E1E1E"/>
+            <Setter Property="BorderBrush" Value="#FF3F3F46"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Foreground" Value="#FFD4D4D4"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FF094771"/>
+        </Style>
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FF2A2D2E"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FF0B5A8E"/>
+        </Style>
+        <Style Selector="Button.stop">
+            <Setter Property="Background" Value="#FF5A1D1D"/>
+        </Style>
+        <Style Selector="Button.small">
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinWidth" Value="64"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.col">
+            <Setter Property="Foreground" Value="#FF9E9E9E"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="Consolas,Courier New"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="#FF1E1E1E" Padding="20,16">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="⚡" FontSize="22" VerticalAlignment="Center"/>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Loc.WindowXRayTunnels}"
+                               FontSize="18" FontWeight="SemiBold" Foreground="#FFE0E0E0"/>
+                    <TextBlock Text="{Binding Loc.XRayTunnelsSubtitle}"
+                               Classes="hint" TextWrapping="Wrap"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Padding="24,12" Background="#FF252526"
+                BorderBrush="#FF3F3F46" BorderThickness="0,1,0,0">
+            <Button Content="{Binding Loc.ButtonClose}" Classes="secondary"
+                    HorizontalAlignment="Right" Width="100" Click="OnCloseClicked"/>
+        </Border>
+
+        <!-- xray binary -->
+        <StackPanel DockPanel.Dock="Bottom" Margin="24,0,24,16" Spacing="6">
+            <TextBlock Text="{Binding Loc.XRaySectionBinary}"
+                       FontSize="11" FontWeight="Bold" Foreground="#FF007ACC" LetterSpacing="2"/>
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBox Grid.Column="0" Text="{Binding XRayPath}"
+                         Watermark="{Binding Loc.PlaceholderXRayPath}" Margin="0,0,8,0"/>
+                <Button Grid.Column="1" Content="{Binding Loc.BrowseButton}" Classes="secondary"
+                        Click="OnBrowseXRayPath" Padding="12,8"/>
+            </Grid>
+            <TextBlock Text="{Binding Loc.XRayPathHint}" Classes="hint" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <!-- import vless:// -->
+        <StackPanel DockPanel.Dock="Bottom" Margin="24,0,24,16" Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBox Grid.Column="0" Text="{Binding ImportUrl}"
+                         Watermark="vless://uuid@host:port?security=reality&amp;pbk=...#Germany"
+                         Margin="0,0,8,0"/>
+                <Button Grid.Column="1" Content="{Binding Loc.ButtonImport}"
+                        Command="{Binding ImportCommand}" Width="110"/>
+            </Grid>
+            <TextBlock Text="{Binding ImportMessage}" FontSize="12" Foreground="#FF4CAF50"
+                       IsVisible="{Binding ShowImportSuccess}"/>
+            <TextBlock Text="{Binding ImportMessage}" FontSize="12" Foreground="#FFFF6B6B"
+                       TextWrapping="Wrap" IsVisible="{Binding ShowImportError}"/>
+        </StackPanel>
+
+        <!-- list actions -->
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="24,0,24,16">
+            <Button Content="{Binding Loc.ButtonAddTunnel}" Command="{Binding AddCommand}"/>
+            <Button Content="{Binding Loc.ButtonEdit}" Classes="secondary"
+                    Command="{Binding EditCommand}" IsEnabled="{Binding HasSelection}"/>
+            <Button Content="{Binding Loc.ButtonDuplicate}" Classes="secondary"
+                    Command="{Binding DuplicateCommand}" IsEnabled="{Binding HasSelection}"/>
+            <Button Content="{Binding Loc.ButtonDelete}" Classes="secondary"
+                    Command="{Binding DeleteCommand}" IsEnabled="{Binding HasSelection}"/>
+        </StackPanel>
+
+        <!-- list -->
+        <Grid Margin="24,16,24,12" RowDefinitions="Auto,*">
+            <Grid Grid.Row="0" ColumnDefinitions="22,1.3*,1.6*,1.1*,84" Margin="11,0,11,6">
+                <TextBlock Grid.Column="1" Text="{Binding Loc.ColTunnelName}" Classes="col"/>
+                <TextBlock Grid.Column="2" Text="{Binding Loc.ColTunnelServer}" Classes="col"/>
+                <TextBlock Grid.Column="3" Text="{Binding Loc.ColTunnelPorts}" Classes="col"/>
+            </Grid>
+            <ListBox Grid.Row="1" ItemsSource="{Binding Tunnels}"
+                     SelectedItem="{Binding SelectedTunnel}"
+                     DoubleTapped="OnListDoubleTapped">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:XRayTunnelItem">
+                        <Grid ColumnDefinitions="22,1.3*,1.6*,1.1*,84">
+                            <Panel Grid.Column="0" Width="8" Height="8" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Ellipse Width="8" Height="8" Fill="#FF4CAF50" IsVisible="{Binding IsRunning}"/>
+                                <Ellipse Width="8" Height="8" Fill="#FF6E6E6E" IsVisible="{Binding IsStopped}"/>
+                                <Ellipse Width="8" Height="8" Fill="#FFFF6B6B" IsVisible="{Binding IsCrashed}"/>
+                            </Panel>
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Column="2" Text="{Binding ServerDisplay}" Classes="mono"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Column="3" Text="{Binding PortsDisplay}" Classes="mono"
+                                       VerticalAlignment="Center"/>
+                            <Panel Grid.Column="4" HorizontalAlignment="Right">
+                                <Button Classes="small stop"
+                                        Content="{Binding $parent[Window].((vm:XRayTunnelsViewModel)DataContext).Loc.ButtonStopTunnel}"
+                                        Command="{Binding $parent[Window].((vm:XRayTunnelsViewModel)DataContext).ToggleRunCommand}"
+                                        CommandParameter="{Binding}"
+                                        IsVisible="{Binding IsRunning}"/>
+                                <Button Classes="small"
+                                        Content="{Binding $parent[Window].((vm:XRayTunnelsViewModel)DataContext).Loc.ButtonStartTunnel}"
+                                        Command="{Binding $parent[Window].((vm:XRayTunnelsViewModel)DataContext).ToggleRunCommand}"
+                                        CommandParameter="{Binding}"
+                                        IsVisible="{Binding !IsRunning}"/>
+                            </Panel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Grid.Row="1" Text="{Binding Loc.TunnelsEmpty}" Classes="hint"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       IsVisible="{Binding IsEmpty}"/>
+        </Grid>
+    </DockPanel>
+</Window>

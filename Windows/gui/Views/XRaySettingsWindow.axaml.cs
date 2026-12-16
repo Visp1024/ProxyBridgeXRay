@@ -1,7 +1,5 @@
 using System.ComponentModel;
 using Avalonia.Controls;
-using Avalonia.Interactivity;
-using Avalonia.Platform.Storage;
 using ProxyBridge.GUI.ViewModels;
 
 namespace ProxyBridge.GUI.Views;
@@ -93,24 +91,5 @@ public partial class XRaySettingsWindow : Window
 
         if (box.Items.Count > 0)
             box.SelectedIndex = 0;
-    }
-
-    private async void OnBrowseXRayPath(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not XRaySettingsViewModel vm) return;
-
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = "Select xray executable",
-            AllowMultiple = false,
-            FileTypeFilter = new[]
-            {
-                new FilePickerFileType("Executable") { Patterns = new[] { "xray.exe", "xray" } },
-                new FilePickerFileType("All files") { Patterns = new[] { "*" } },
-            }
-        });
-
-        if (files.Count > 0)
-            vm.XRayPath = files[0].Path.LocalPath;
     }
 }

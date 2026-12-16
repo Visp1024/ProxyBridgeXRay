@@ -437,4 +437,55 @@
   <data name="XRayTipNone" xml:space="preserve">
     <value>Нет подключений XRay</value>
   </data>
+  <data name="LabelTunnelName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="TunnelNameWatermark" xml:space="preserve">
+    <value>например, Германия</value>
+  </data>
+  <data name="XRayNameRequired" xml:space="preserve">
+    <value>Укажите название</value>
+  </data>
+  <data name="XRayPortTaken" xml:space="preserve">
+    <value>Порт уже используется другим подключением или правилом</value>
+  </data>
+  <data name="WindowXRayTunnels" xml:space="preserve">
+    <value>Подключения XRay</value>
+  </data>
+  <data name="XRayTunnelsSubtitle" xml:space="preserve">
+    <value>Каждое подключение — отдельный туннель со своими портами. Направляйте приложения в нужную страну в «Правилах прокси».</value>
+  </data>
+  <data name="ColTunnelName" xml:space="preserve">
+    <value>НАЗВАНИЕ</value>
+  </data>
+  <data name="ColTunnelServer" xml:space="preserve">
+    <value>СЕРВЕР</value>
+  </data>
+  <data name="ColTunnelPorts" xml:space="preserve">
+    <value>ПОРТЫ</value>
+  </data>
+  <data name="ButtonAddTunnel" xml:space="preserve">
+    <value>+ Добавить</value>
+  </data>
+  <data name="ButtonDuplicate" xml:space="preserve">
+    <value>Дублировать</value>
+  </data>
+  <data name="ButtonStartTunnel" xml:space="preserve">
+    <value>Старт</value>
+  </data>
+  <data name="ButtonStopTunnel" xml:space="preserve">
+    <value>Стоп</value>
+  </data>
+  <data name="TunnelCopySuffix" xml:space="preserve">
+    <value>(копия)</value>
+  </data>
+  <data name="TunnelsEmpty" xml:space="preserve">
+    <value>Подключений пока нет — добавьте или импортируйте ссылку vless://.</value>
+  </data>
+  <data name="TunnelImported" xml:space="preserve">
+    <value>✓ Подключение добавлено: {0}</value>
+  </data>
+  <data name="TunnelImportIncomplete" xml:space="preserve">
+    <value>В ссылке не хватает обязательных полей (адрес, UUID или публичный ключ)</value>
+  </data>
 </root>

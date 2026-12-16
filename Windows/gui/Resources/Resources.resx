@@ -437,4 +437,55 @@
   <data name="XRayTipNone" xml:space="preserve">
     <value>No XRay connections</value>
   </data>
+  <data name="LabelTunnelName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="TunnelNameWatermark" xml:space="preserve">
+    <value>e.g. Germany</value>
+  </data>
+  <data name="XRayNameRequired" xml:space="preserve">
+    <value>Name is required</value>
+  </data>
+  <data name="XRayPortTaken" xml:space="preserve">
+    <value>Port is already used by another connection or proxy rule</value>
+  </data>
+  <data name="WindowXRayTunnels" xml:space="preserve">
+    <value>XRay connections</value>
+  </data>
+  <data name="XRayTunnelsSubtitle" xml:space="preserve">
+    <value>Each connection is a separate tunnel with its own ports. Send apps to the right country in Proxy Rules.</value>
+  </data>
+  <data name="ColTunnelName" xml:space="preserve">
+    <value>NAME</value>
+  </data>
+  <data name="ColTunnelServer" xml:space="preserve">
+    <value>SERVER</value>
+  </data>
+  <data name="ColTunnelPorts" xml:space="preserve">
+    <value>PORTS</value>
+  </data>
+  <data name="ButtonAddTunnel" xml:space="preserve">
+    <value>+ Add</value>
+  </data>
+  <data name="ButtonDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="ButtonStartTunnel" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="ButtonStopTunnel" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="TunnelCopySuffix" xml:space="preserve">
+    <value>(copy)</value>
+  </data>
+  <data name="TunnelsEmpty" xml:space="preserve">
+    <value>No connections yet — add one or import a vless:// link.</value>
+  </data>
+  <data name="TunnelImported" xml:space="preserve">
+    <value>✓ Connection added: {0}</value>
+  </data>
+  <data name="TunnelImportIncomplete" xml:space="preserve">
+    <value>Link is missing required fields (address, UUID or public key)</value>
+  </data>
 </root>

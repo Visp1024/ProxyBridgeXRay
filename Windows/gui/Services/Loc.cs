@@ -151,6 +151,23 @@ public class Loc : INotifyPropertyChanged
     public string XRayTipStopped => Resources.Resources.XRayTipStopped;
     public string XRayTipCrashed => Resources.Resources.XRayTipCrashed;
     public string XRayTipNone => Resources.Resources.XRayTipNone;
+    public string LabelTunnelName => Resources.Resources.LabelTunnelName;
+    public string TunnelNameWatermark => Resources.Resources.TunnelNameWatermark;
+    public string XRayNameRequired => Resources.Resources.XRayNameRequired;
+    public string XRayPortTaken => Resources.Resources.XRayPortTaken;
+    public string WindowXRayTunnels => Resources.Resources.WindowXRayTunnels;
+    public string XRayTunnelsSubtitle => Resources.Resources.XRayTunnelsSubtitle;
+    public string ColTunnelName => Resources.Resources.ColTunnelName;
+    public string ColTunnelServer => Resources.Resources.ColTunnelServer;
+    public string ColTunnelPorts => Resources.Resources.ColTunnelPorts;
+    public string ButtonAddTunnel => Resources.Resources.ButtonAddTunnel;
+    public string ButtonDuplicate => Resources.Resources.ButtonDuplicate;
+    public string ButtonStartTunnel => Resources.Resources.ButtonStartTunnel;
+    public string ButtonStopTunnel => Resources.Resources.ButtonStopTunnel;
+    public string TunnelCopySuffix => Resources.Resources.TunnelCopySuffix;
+    public string TunnelsEmpty => Resources.Resources.TunnelsEmpty;
+    public string TunnelImported => Resources.Resources.TunnelImported;
+    public string TunnelImportIncomplete => Resources.Resources.TunnelImportIncomplete;
     // XRay Settings Window
     public string WindowXRaySettings    => Resources.Resources.WindowXRaySettings;
     public string XRaySubtitle          => Resources.Resources.XRaySubtitle;

@@ -24,7 +24,10 @@ public class XRaySettingsViewModel : ViewModelBase
     private string _spiderX = "";
     private string _localPort = "10808";
     private string _httpPort = "10809";
-    private string _xRayPath = "";
+    private string _name = "";
+    private string _nameError = "";
+    private readonly string _id;
+    private readonly Func<XRayTunnelConfig, XRayPortError> _validatePorts;
 
     private string _serverAddressError = "";
     private string _uuidError = "";
@@ -38,7 +41,7 @@ public class XRaySettingsViewModel : ViewModelBase
     private string _importMessage = "";
     private bool _importSuccess;
 
-    private readonly Action<XRayConfig> _onSave;
+    private readonly Action<XRayTunnelConfig> _onSave;
     private readonly Action _onCancel;
 
     public string ServerAddress
@@ -119,10 +122,16 @@ public class XRaySettingsViewModel : ViewModelBase
         set { SetProperty(ref _httpPort, value); HttpPortError = ""; }
     }
 
-    public string XRayPath
+    public string Name
     {
-        get => _xRayPath;
-        set => SetProperty(ref _xRayPath, value);
+        get => _name;
+        set { SetProperty(ref _name, value); NameError = ""; }
+    }
+
+    public string NameError
+    {
+        get => _nameError;
+        set => SetProperty(ref _nameError, value);
     }
 
     public string ServerAddressError
@@ -200,10 +209,18 @@ public class XRaySettingsViewModel : ViewModelBase
     public ICommand CancelCommand { get; }
     public ICommand ImportFromUrlCommand { get; }
 
-    public XRaySettingsViewModel(XRayConfig initial, Action<XRayConfig> onSave, Action onCancel)
+    public XRaySettingsViewModel(
+        XRayTunnelConfig initial,
+        Func<XRayTunnelConfig, XRayPortError> validatePorts,
+        Action<XRayTunnelConfig> onSave,
+        Action onCancel)
     {
+        _id = initial.Id;
+        _validatePorts = validatePorts;
         _onSave = onSave;
         _onCancel = onCancel;
+
+        Name = initial.Name;
 
         ServerAddress = initial.ServerAddress;
         ServerPort = initial.ServerPort;
@@ -216,7 +233,6 @@ public class XRaySettingsViewModel : ViewModelBase
         SpiderX = initial.SpiderX;
         LocalPort = initial.LocalPort;
         HttpPort  = initial.HttpPort;
-        XRayPath  = initial.XRayPath;
         AutoStartXRay = initial.AutoStartXRay;
         XudpEnabled = initial.XudpEnabled;
         XudpProxyUDP443 = string.IsNullOrEmpty(initial.XudpProxyUDP443) ? "allow" : initial.XudpProxyUDP443;
@@ -224,6 +240,12 @@ public class XRaySettingsViewModel : ViewModelBase
         SaveCommand = new RelayCommand(() =>
         {
             bool valid = true;
+
+            if (string.IsNullOrWhiteSpace(Name))
+            {
+                NameError = _loc.XRayNameRequired;
+                valid = false;
+            }
 
             if (string.IsNullOrWhiteSpace(ServerAddress))
             {
@@ -243,28 +265,10 @@ public class XRaySettingsViewModel : ViewModelBase
                 valid = false;
             }
 
-            if (!ushort.TryParse(LocalPort, out _))
+            var result = new XRayTunnelConfig
             {
-                LocalPortError = "Invalid port (1–65535)";
-                valid = false;
-            }
-
-            if (!ushort.TryParse(HttpPort, out _))
-            {
-                HttpPortError = "Invalid port (1–65535)";
-                valid = false;
-            }
-
-            if (valid && LocalPort.Trim() == HttpPort.Trim())
-            {
-                HttpPortError = "Must differ from SOCKS5 port";
-                valid = false;
-            }
-
-            if (!valid) return;
-
-            _onSave(new XRayConfig
-            {
+                Id = _id,
+                Name = Name.Trim(),
                 ServerAddress = ServerAddress.Trim(),
                 ServerPort = ServerPort.Trim(),
                 Uuid = Uuid.Trim(),
@@ -276,11 +280,22 @@ public class XRaySettingsViewModel : ViewModelBase
                 SpiderX = SpiderX.Trim(),
                 LocalPort = LocalPort.Trim(),
                 HttpPort  = HttpPort.Trim(),
-                XRayPath  = XRayPath.Trim(),
                 AutoStartXRay = AutoStartXRay,
                 XudpEnabled = XudpEnabled,
                 XudpProxyUDP443 = XudpProxyUDP443,
-            });
+            };
+
+            switch (_validatePorts(result))
+            {
+                case XRayPortError.InvalidSocks: LocalPortError = "Invalid port (1–65535)"; valid = false; break;
+                case XRayPortError.InvalidHttp:  HttpPortError  = "Invalid port (1–65535)"; valid = false; break;
+                case XRayPortError.SameAsSocks:  HttpPortError  = "Must differ from SOCKS5 port"; valid = false; break;
+                case XRayPortError.SocksTaken:   LocalPortError = _loc.XRayPortTaken; valid = false; break;
+                case XRayPortError.HttpTaken:    HttpPortError  = _loc.XRayPortTaken; valid = false; break;
+            }
+
+            if (!valid) return;
+            _onSave(result);
         });
 
         CancelCommand = new RelayCommand(() => _onCancel());
@@ -289,6 +304,8 @@ public class XRaySettingsViewModel : ViewModelBase
         {
             if (TryParseVlessUrl(ImportUrl.Trim(), out string err))
             {
+                if (string.IsNullOrWhiteSpace(Name))
+                    Name = XRayTunnelLogic.NameFromVless(ImportUrl.Trim(), Sni, ServerAddress);
                 ImportSuccess = true;
                 ImportMessage = "✓ Imported successfully";
             }

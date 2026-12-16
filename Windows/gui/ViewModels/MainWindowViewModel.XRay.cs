@@ -525,10 +525,10 @@ public partial class MainWindowViewModel
             }));
     }
 
-    private Task ShowXRayTunnelsWindowAsync()
+    private async Task ShowXRayTunnelsWindowAsync()
     {
-        // The connections window is added in a later step.
-        QueueActivityLog("XRay connections window is not available yet");
-        return Task.CompletedTask;
+        if (_mainWindow == null) return;
+        var window = new XRayTunnelsWindow { DataContext = new XRayTunnelsViewModel(this) };
+        await window.ShowDialog(_mainWindow);
     }
 }
