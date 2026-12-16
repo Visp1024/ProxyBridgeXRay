@@ -15,6 +15,7 @@ public class XRayService : IDisposable
     private string _pidFilePath = "";
     private readonly object _lock = new();
     private bool _isRunning;
+    private string _tag = "XRay";
 
     public event Action<string>? LogReceived;
     public event Action? Started;
@@ -22,11 +23,12 @@ public class XRayService : IDisposable
 
     public bool IsRunning => _isRunning;
 
-    public bool Start(XRayConfig config)
+    public bool Start(XRayTunnelConfig config, string xrayPathSetting)
     {
         lock (_lock)
         {
             if (_isRunning) return true;
+            _tag = string.IsNullOrWhiteSpace(config.Name) ? "XRay" : $"XRay [{config.Name}]";
 
             try
             {
@@ -58,7 +60,7 @@ public class XRayService : IDisposable
                         : socksBlocked ? $"{localPort}" : $"{httpPort}";
 
                     LogReceived?.Invoke(
-                        $"XRay ERROR: local port(s) {blocked} already in use by another process. " +
+                        $"{_tag} ERROR: local port(s) {blocked} already in use by another process. " +
                         $"To run alongside another xray instance, set different " +
                         $"SOCKS5/HTTP ports in XRay settings.");
                     return false;
@@ -67,13 +69,13 @@ public class XRayService : IDisposable
                 // Per-instance config file so two ProxyBridge instances don't
                 // overwrite each other's xray configuration.
                 _configFilePath = Path.Combine(
-                    Path.GetTempPath(), $"proxybridge_xray_{Environment.ProcessId}.json");
+                    Path.GetTempPath(), $"proxybridge_xray_{Environment.ProcessId}_{config.Id}.json");
                 File.WriteAllText(_configFilePath, GenerateXRayConfig(config), new UTF8Encoding(false));
 
-                var xrayPath = ResolveXRayPath(config.XRayPath);
+                var xrayPath = ResolveXRayPath(xrayPathSetting);
                 if (xrayPath == null)
                 {
-                    LogReceived?.Invoke("XRay ERROR: xray executable not found. Configure path in XRay settings.");
+                    LogReceived?.Invoke($"{_tag} ERROR: xray executable not found. Configure path in XRay settings.");
                     return false;
                 }
 
@@ -89,33 +91,39 @@ public class XRayService : IDisposable
                     StandardErrorEncoding = Encoding.UTF8,
                 };
 
-                _process = new Process { StartInfo = psi, EnableRaisingEvents = true };
+                var proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
+                _process = proc;
 
                 _process.OutputDataReceived += (s, e) =>
                 {
-                    if (e.Data != null) LogReceived?.Invoke($"XRay: {e.Data}");
+                    if (e.Data != null) LogReceived?.Invoke($"{_tag}: {e.Data}");
                 };
                 _process.ErrorDataReceived += (s, e) =>
                 {
-                    if (e.Data != null) LogReceived?.Invoke($"XRay: {e.Data}");
+                    if (e.Data != null) LogReceived?.Invoke($"{_tag}: {e.Data}");
                 };
+                var pidFile = _pidFilePath;
                 _process.Exited += (s, e) =>
                 {
-                    var code = _process?.ExitCode ?? -1;
+                    int code;
+                    try { code = proc.ExitCode; } catch { code = -1; }
                     lock (_lock)
                     {
+                        // A restart may already have replaced this process: only
+                        // tear down state that still belongs to it.
+                        if (!ReferenceEquals(_process, proc)) { proc.Dispose(); return; }
                         _isRunning = false;
-                        _process?.Dispose();
+                        _process.Dispose();
                         _process = null;
                     }
-                    TryDelete(_pidFilePath);
-                    LogReceived?.Invoke($"XRay process exited (code: {code})");
+                    TryDelete(pidFile);
+                    LogReceived?.Invoke($"{_tag} process exited (code: {code})");
                     Stopped?.Invoke(code);
                 };
 
                 if (!_process.Start())
                 {
-                    LogReceived?.Invoke("XRay ERROR: Failed to start process.");
+                    LogReceived?.Invoke($"{_tag} ERROR: Failed to start process.");
                     _process.Dispose();
                     _process = null;
                     return false;
@@ -133,13 +141,13 @@ public class XRayService : IDisposable
                 // not be created) and lets a future run reclaim a legacy orphan.
                 WritePidFile(_pidFilePath, _process.Id);
 
-                LogReceived?.Invoke($"XRay started (PID: {_process.Id}), SOCKS5 127.0.0.1:{config.LocalPort}, HTTP 127.0.0.1:{config.HttpPort}");
+                LogReceived?.Invoke($"{_tag} started (PID: {_process.Id}), SOCKS5 127.0.0.1:{config.LocalPort}, HTTP 127.0.0.1:{config.HttpPort}");
                 Started?.Invoke();
                 return true;
             }
             catch (Exception ex)
             {
-                LogReceived?.Invoke($"XRay ERROR: {ex.Message}");
+                LogReceived?.Invoke($"{_tag} ERROR: {ex.Message}");
                 _process?.Dispose();
                 _process = null;
                 return false;
@@ -156,13 +164,17 @@ public class XRayService : IDisposable
             try
             {
                 if (!_process.HasExited)
+                {
                     _process.Kill(entireProcessTree: true);
+                    // Wait so a restart on the same ports does not find them busy.
+                    _process.WaitForExit(2000);
+                }
             }
             catch { }
 
             _isRunning = false;
             TryDelete(_pidFilePath);
-            LogReceived?.Invoke("XRay stopped.");
+            LogReceived?.Invoke($"{_tag} stopped.");
         }
     }
 
@@ -185,7 +197,7 @@ public class XRayService : IDisposable
                 using var proc = Process.GetProcessById(pid);
                 if (string.Equals(proc.ProcessName, "xray", StringComparison.OrdinalIgnoreCase))
                 {
-                    LogReceived?.Invoke($"XRay: reclaiming our orphaned instance (PID {pid})…");
+                    LogReceived?.Invoke($"{_tag}: reclaiming our orphaned instance (PID {pid})…");
                     proc.Kill(entireProcessTree: true);
                     proc.WaitForExit(2000);
                 }
