@@ -1,5 +1,5 @@
 !ifndef PRODUCT_VERSION
-  !define PRODUCT_VERSION "4.1.1"
+  !define PRODUCT_VERSION "4.2.0"
 !endif
 
 !define PRODUCT_NAME "ProxyBridge XRay"
